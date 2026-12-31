@@ -10,10 +10,14 @@ from app.services.vector_store import SearchHit, StoredChunk
 class FakeEmbeddings:
     dimension = 16
 
+    def __init__(self) -> None:
+        self.queries: list[str] = []
+
     async def embed_texts(self, texts: list[str]) -> list[list[float]]:
         return [self._embed(text) for text in texts]
 
     async def embed_query(self, text: str) -> list[float]:
+        self.queries.append(text)
         return self._embed(text)
 
     @staticmethod

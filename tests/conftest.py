@@ -17,6 +17,7 @@ class Harness:
     llm: FakeLLM
     memory: FakeChatMemory
     vectors: FakeVectorStore
+    embeddings: FakeEmbeddings
 
 
 @pytest.fixture
@@ -30,13 +31,14 @@ def harness() -> Iterator[Harness]:
     llm = FakeLLM()
     memory = FakeChatMemory()
     vectors = FakeVectorStore()
+    embeddings = FakeEmbeddings()
     app = create_app(
         settings,
         database=Database(settings.database_url),
-        embeddings=FakeEmbeddings(),
+        embeddings=embeddings,
         vectors=vectors,
         llm=llm,
         memory=memory,
     )
     with TestClient(app) as client:
-        yield Harness(client=client, llm=llm, memory=memory, vectors=vectors)
+        yield Harness(client=client, llm=llm, memory=memory, vectors=vectors, embeddings=embeddings)

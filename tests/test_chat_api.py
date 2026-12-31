@@ -53,6 +53,9 @@ def test_chat_keeps_multi_turn_history(harness: Harness) -> None:
 
     assert second.status_code == 200
     assert second.json()["reply"] == "You have thirty days to request one."
+    assert harness.embeddings.queries[-1] == (
+        "What is the refund policy? How long do I have to request a refund?"
+    )
     history = harness.memory.store[session_id]
     assert [(message.role, message.content) for message in history] == [
         ("user", "What is the refund policy?"),
