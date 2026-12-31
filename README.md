@@ -62,7 +62,7 @@ Set via `.env` (see `.env.example`):
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql+asyncpg://rag:rag@localhost:5432/rag` | SQLAlchemy async URL |
+| `DATABASE_URL` | `postgresql+asyncpg://rag:rag@localhost:55432/rag` | SQLAlchemy async URL |
 | `REDIS_URL` | `redis://localhost:6379/0` | Chat memory |
 | `QDRANT_URL` | `http://localhost:6333` | Vector store |
 | `GROQ_API_KEY` | — | Required for chat/booking |
@@ -74,6 +74,10 @@ Set via `.env` (see `.env.example`):
 If you change the embedding model, also change `EMBEDDING_DIMENSION` and recreate the
 Qdrant collection (drop the `qdrant_data` volume), otherwise stored vectors and queries
 will not line up.
+
+Postgres is published on host port `55432` rather than the usual `5432` to avoid
+clashing with a locally installed Postgres service; keep `DATABASE_URL` in sync with
+the published port.
 
 ## API usage
 
