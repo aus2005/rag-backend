@@ -28,13 +28,36 @@ def test_upload_txt_document(harness: Harness) -> None:
 def test_upload_with_fixed_strategy(harness: Harness) -> None:
     response = harness.client.post(
         "/documents",
-        files={"file": ("data.txt", b"abcdefghijklmnopqrst", "text/plain")},
-        data={"strategy": "fixed", "chunk_size": 10, "chunk_overlap": 2},
+        files={"file": ("data.txt", b"a" * 120, "text/plain")},
+        data={"strategy": "fixed", "chunk_size": 50, "chunk_overlap": 10},
     )
 
     assert response.status_code == 201
     assert response.json()["chunking_strategy"] == "fixed"
     assert response.json()["chunk_count"] == 3
+
+
+def test_upload_rejects_tiny_chunk_size(harness: Harness) -> None:
+    response = harness.client.post(
+        "/documents",
+        files={"file": ("data.txt", b"Some document text.", "text/plain")},
+        data={"strategy": "fixed", "chunk_size": 1, "chunk_overlap": 0},
+    )
+
+    assert response.status_code == 422
+    assert harness.client.get("/documents").json() == []
+
+
+def test_upload_rejects_too_many_chunks(harness: Harness) -> None:
+    response = harness.client.post(
+        "/documents",
+        files={"file": ("data.txt", b"word " * 100, "text/plain")},
+        data={"strategy": "fixed", "chunk_size": 50, "chunk_overlap": 0},
+    )
+
+    assert response.status_code == 422
+    assert "chunks" in response.json()["detail"]
+    assert harness.client.get("/documents").json() == []
 
 
 def test_upload_rejects_unsupported_extension(harness: Harness) -> None:

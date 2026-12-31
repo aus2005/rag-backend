@@ -25,6 +25,7 @@ def harness() -> Iterator[Harness]:
         database_url="sqlite+aiosqlite:///:memory:",
         groq_api_key=SecretStr("test-key"),
         max_upload_bytes=1024,
+        max_chunks_per_document=5,
     )
     llm = FakeLLM()
     memory = FakeChatMemory()
