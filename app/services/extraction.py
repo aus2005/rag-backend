@@ -1,8 +1,11 @@
+import re
 from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
+
+_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
 class ExtractionError(Exception):
@@ -18,6 +21,7 @@ def extract_text(filename: str, data: bytes) -> str:
     else:
         raise ExtractionError("Only .pdf and .txt files are supported.")
 
+    text = _CONTROL_CHARS.sub("", text)
     if not text.strip():
         raise ExtractionError("No text found. Scanned PDFs are not supported.")
     return text.strip()
