@@ -10,6 +10,8 @@ qdrant-client
 pypdf
 sentence-transformers
 groq
+httpx
+aiosqlite
 mypy
 ruff
 pytest
