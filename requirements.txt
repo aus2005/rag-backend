@@ -8,6 +8,7 @@ asyncpg
 redis
 qdrant-client
 pypdf
+fonttools
 sentence-transformers
 groq
 httpx
