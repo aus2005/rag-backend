@@ -4,8 +4,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
-from app.api.dependencies import get_ingestion_service
-from app.core.config import Settings, get_settings
+from app.api.dependencies import get_app_settings, get_ingestion_service
+from app.core.config import Settings
 from app.schemas.documents import ChunkingStrategy, DocumentResponse
 from app.services.extraction import ExtractionError
 from app.services.ingestion import IngestionService
@@ -19,7 +19,7 @@ _ALLOWED_SUFFIXES = {".pdf", ".txt"}
 async def upload_document(
     file: Annotated[UploadFile, File()],
     service: Annotated[IngestionService, Depends(get_ingestion_service)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
     strategy: Annotated[ChunkingStrategy, Form()] = ChunkingStrategy.SENTENCE,
     chunk_size: Annotated[int | None, Form(ge=1)] = None,
     chunk_overlap: Annotated[int | None, Form(ge=0)] = None,

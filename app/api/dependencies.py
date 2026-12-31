@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.db.session import Database
 from app.repositories.bookings import BookingRepository
 from app.repositories.documents import DocumentRepository
@@ -14,6 +14,11 @@ from app.services.ingestion import IngestionService
 from app.services.llm import LLMService
 from app.services.rag import RAGService
 from app.services.vector_store import VectorStore
+
+
+def get_app_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
 
 
 def get_database(request: Request) -> Database:
@@ -73,7 +78,7 @@ def get_rag_service(
     embeddings: Annotated[EmbeddingService, Depends(get_embedding_service)],
     vectors: Annotated[VectorStore, Depends(get_vector_store)],
     memory: Annotated[ChatMemory, Depends(get_chat_memory)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> RAGService:
     return RAGService(
         llm=llm,
