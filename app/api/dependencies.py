@@ -4,11 +4,15 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, get_settings
 from app.db.session import Database
 from app.repositories.bookings import BookingRepository
 from app.repositories.documents import DocumentRepository
+from app.services.chat_memory import ChatMemory
 from app.services.embeddings import EmbeddingService
 from app.services.ingestion import IngestionService
+from app.services.llm import LLMService
+from app.services.rag import RAGService
 from app.services.vector_store import VectorStore
 
 
@@ -33,6 +37,16 @@ def get_vector_store(request: Request) -> VectorStore:
     return store
 
 
+def get_llm_service(request: Request) -> LLMService:
+    service: LLMService = request.app.state.llm
+    return service
+
+
+def get_chat_memory(request: Request) -> ChatMemory:
+    memory: ChatMemory = request.app.state.memory
+    return memory
+
+
 def get_document_repository(
     session: Annotated[AsyncSession, Depends(get_db)],
 ) -> DocumentRepository:
@@ -51,3 +65,21 @@ def get_ingestion_service(
     vectors: Annotated[VectorStore, Depends(get_vector_store)],
 ) -> IngestionService:
     return IngestionService(documents, embeddings, vectors)
+
+
+def get_rag_service(
+    bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
+    llm: Annotated[LLMService, Depends(get_llm_service)],
+    embeddings: Annotated[EmbeddingService, Depends(get_embedding_service)],
+    vectors: Annotated[VectorStore, Depends(get_vector_store)],
+    memory: Annotated[ChatMemory, Depends(get_chat_memory)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RAGService:
+    return RAGService(
+        llm=llm,
+        embeddings=embeddings,
+        vectors=vectors,
+        memory=memory,
+        bookings=bookings,
+        settings=settings,
+    )
