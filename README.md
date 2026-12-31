@@ -66,7 +66,7 @@ Set via `.env` (see `.env.example`):
 | `REDIS_URL` | `redis://localhost:6379/0` | Chat memory |
 | `QDRANT_URL` | `http://localhost:6333` | Vector store |
 | `GROQ_API_KEY` | — | Required for chat/booking |
-| `LLM_MODEL` | `llama-3.3-70b-versatile` | Groq model name |
+| `LLM_MODEL` | `openai/gpt-oss-120b` | Groq model name |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
 | `EMBEDDING_DIMENSION` | `384` | Must match the embedding model |
 | `MAX_UPLOAD_BYTES` | `10485760` | Upload size limit (10 MB) |
