@@ -1,5 +1,8 @@
 .venv/
 .env
+.env.*
+!.env.example
+*.log
 __pycache__/
 *.db
 .mypy_cache/
