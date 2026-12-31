@@ -63,7 +63,9 @@ class RAGService:
         if extraction.is_booking:
             return await self._handle_booking(resolved_session_id, user_message, extraction)
 
-        query_vector = await self._embeddings.embed_query(message)
+        recent_questions = [item.content for item in history if item.role == "user"][-2:]
+        retrieval_query = " ".join([*recent_questions, message])
+        query_vector = await self._embeddings.embed_query(retrieval_query)
         hits = await self._vectors.search(
             query_vector,
             limit=self._settings.retrieval_top_k,
