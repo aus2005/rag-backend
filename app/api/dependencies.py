@@ -68,8 +68,14 @@ def get_ingestion_service(
     documents: Annotated[DocumentRepository, Depends(get_document_repository)],
     embeddings: Annotated[EmbeddingService, Depends(get_embedding_service)],
     vectors: Annotated[VectorStore, Depends(get_vector_store)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> IngestionService:
-    return IngestionService(documents, embeddings, vectors)
+    return IngestionService(
+        documents,
+        embeddings,
+        vectors,
+        max_chunks_per_document=settings.max_chunks_per_document,
+    )
 
 
 def get_rag_service(

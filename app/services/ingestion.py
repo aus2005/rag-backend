@@ -27,10 +27,12 @@ class IngestionService:
         documents: DocumentRepository,
         embeddings: EmbeddingService,
         vectors: VectorStore,
+        max_chunks_per_document: int,
     ) -> None:
         self._documents = documents
         self._embeddings = embeddings
         self._vectors = vectors
+        self._max_chunks_per_document = max_chunks_per_document
 
     async def ingest(
         self,
@@ -46,6 +48,11 @@ class IngestionService:
         chunk_texts = chunk_text(text, strategy, size=chunk_size, overlap=chunk_overlap)
         if not chunk_texts:
             raise ExtractionError("No text could be extracted from the file.")
+        if len(chunk_texts) > self._max_chunks_per_document:
+            raise ValueError(
+                f"Document produces {len(chunk_texts)} chunks, which exceeds the limit "
+                f"of {self._max_chunks_per_document}. Increase chunk_size or split the file."
+            )
 
         vectors = await self._embeddings.embed_texts(chunk_texts)
         document = await self._documents.create(

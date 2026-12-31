@@ -21,7 +21,7 @@ async def upload_document(
     service: Annotated[IngestionService, Depends(get_ingestion_service)],
     settings: Annotated[Settings, Depends(get_app_settings)],
     strategy: Annotated[ChunkingStrategy, Form()] = ChunkingStrategy.SENTENCE,
-    chunk_size: Annotated[int | None, Form(ge=1)] = None,
+    chunk_size: Annotated[int | None, Form(ge=50, le=10_000)] = None,
     chunk_overlap: Annotated[int | None, Form(ge=0)] = None,
 ) -> DocumentResponse:
     filename = Path(file.filename or "").name

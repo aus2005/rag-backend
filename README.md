@@ -70,6 +70,7 @@ Set via `.env` (see `.env.example`):
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
 | `EMBEDDING_DIMENSION` | `384` | Must match the embedding model |
 | `MAX_UPLOAD_BYTES` | `10485760` | Upload size limit (10 MB) |
+| `MAX_CHUNKS_PER_DOCUMENT` | `10000` | Chunk cap per upload; also `chunk_size` must be 50–10000 |
 
 If you change the embedding model, also change `EMBEDDING_DIMENSION` and recreate the
 Qdrant collection (drop the `qdrant_data` volume), otherwise stored vectors and queries

@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.2
 
     max_upload_bytes: int = 10 * 1024 * 1024
+    max_chunks_per_document: int = 10_000
 
 
 @lru_cache
