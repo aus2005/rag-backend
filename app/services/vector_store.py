@@ -14,6 +14,8 @@ from qdrant_client.models import (
     VectorParams,
 )
 
+_UPSERT_BATCH_SIZE = 512
+
 
 @dataclass(frozen=True)
 class StoredChunk:
@@ -82,7 +84,11 @@ class QdrantVectorStore:
             )
             for chunk in chunks
         ]
-        await self._client.upsert(collection_name=self._collection, points=points)
+        for start in range(0, len(points), _UPSERT_BATCH_SIZE):
+            await self._client.upsert(
+                collection_name=self._collection,
+                points=points[start : start + _UPSERT_BATCH_SIZE],
+            )
 
     async def search(
         self,
